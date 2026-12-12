@@ -14,9 +14,18 @@ const SUGGESTIONS = [
     'Is Clark/Lake wheelchair accessible?'
 ]
 
+// Saved history is checked before use: a corrupted or edited value would
+// otherwise break the widget.
 function loadHistory(): ChatMessage[] {
     try {
-        return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]')
+        const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]')
+        if(!Array.isArray(saved)) return []
+
+        return saved.filter((m): m is ChatMessage =>
+            m !== null && typeof m === 'object' &&
+            (m.role === 'user' || m.role === 'assistant') &&
+            typeof m.content === 'string' && m.content.length > 0
+        ).slice(-20)
     } catch {
         return []
     }

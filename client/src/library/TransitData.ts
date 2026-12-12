@@ -6,6 +6,11 @@ import { stripLinks, type TransitTools } from './TransitAI'
 const MAX_ARRIVALS = 10
 const MAX_ALERTS = 10
 
+// Feed text goes to the model, so every free-text field is cleaned the same way
+function clean(text: string, max = 80) {
+    return stripLinks(text).slice(0, max)
+}
+
 const chicagoTime = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', timeStyle: 'short' })
 
 export async function getArrivals(mapId: string) {
@@ -19,11 +24,11 @@ export async function getArrivals(mapId: string) {
     const data = TrainArrivalsSchema.parse(await response.json())
 
     return {
-        station: data.ctatt.eta[0]?.staNm ?? null,
+        station: data.ctatt.eta[0] ? clean(data.ctatt.eta[0].staNm) : null,
         arrivals: data.ctatt.eta.slice(0, MAX_ARRIVALS).map(eta => ({
-            line: eta.rt,
-            towards: eta.destNm,
-            platform: eta.stpDe,
+            line: clean(eta.rt, 10),
+            towards: clean(eta.destNm),
+            platform: clean(eta.stpDe),
             // CTA times are Chicago local without an offset; minutes-away is
             // computed from the prediction time to avoid timezone mistakes.
             minutes_away: Math.max(0, Math.round((new Date(eta.arrT).getTime() - new Date(eta.prdt).getTime()) / 60000)),
@@ -40,10 +45,10 @@ export async function getAlerts() {
 
     return {
         alerts: alerts.map(alert => ({
-            headline: stripLinks(alert.Headline),
-            impact: alert.Impact,
+            headline: clean(alert.Headline, 200),
+            impact: clean(alert.Impact),
             severity: Number(alert.SeverityScore),
-            details: stripLinks(stripHtml(alert.ShortDescription)).slice(0, 400)
+            details: clean(stripHtml(alert.ShortDescription), 400)
         }))
     }
 }

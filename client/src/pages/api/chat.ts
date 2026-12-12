@@ -12,13 +12,14 @@ export const prerender = false
 const MAX_HISTORY_MESSAGES = 10      // older turns are dropped
 const MAX_USER_CHARS = 500           // per user message
 const MAX_ASSISTANT_CHARS = 1500     // per replayed assistant message
+const MAX_BODY_BYTES = 32 * 1024     // whole request body
 
 const isRateLimited = createRateLimiter(8, 300)
 
 const ChatRequestSchema = z.object({
     messages: z.array(z.object({
         role: z.enum(['user', 'assistant']),
-        content: z.string().min(1)
+        content: z.string().min(1).max(4000)
     })).min(1).max(40)
 })
 
@@ -33,7 +34,19 @@ export const POST = (async ({ request, clientAddress }) => {
         return jsonResponse({ error: 'Too many messages. Try again in a minute.' }, 429)
     }
 
-    const parsed = ChatRequestSchema.safeParse(await request.json().catch(() => null))
+    // Refuse oversized bodies before reading them into memory. The header can
+    // be missing or wrong, so the text is checked again after reading.
+    if(Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
+        return jsonResponse({ error: 'Request too large.' }, 413)
+    }
+    const body = await request.text()
+    if(body.length > MAX_BODY_BYTES) {
+        return jsonResponse({ error: 'Request too large.' }, 413)
+    }
+
+    let json: unknown = null
+    try { json = JSON.parse(body) } catch {}
+    const parsed = ChatRequestSchema.safeParse(json)
     if(!parsed.success) {
         return jsonResponse({ error: 'Invalid request.' }, 400)
     }

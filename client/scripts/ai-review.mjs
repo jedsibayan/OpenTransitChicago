@@ -82,6 +82,10 @@ function formatComment(review, truncated, usage) {
         ''
     ]
 
+    if(truncated) {
+        lines.push(`> ⚠️ **Partial review:** the diff is over ${MAX_DIFF_CHARS.toLocaleString('en-US')} characters, so it was cut off and the files after that point were not reviewed. Review the rest by hand or split the pull request.`, '')
+    }
+
     if(findings.length === 0) {
         lines.push('No issues found.')
     } else {
