@@ -1,9 +1,11 @@
 ---
 import './scss/index.scss'
 import { TrainStationList, TrainStationGPS, TrainNumberSearch } from '../components/TrainStationList/TrainStationList'
-import { Map, MapPinSearch, Search, TramFront } from 'lucide-solid'
+import { Map, MapPinSearch, Search, TramFront, Briefcase } from 'lucide-solid'
 import FooterSources from '../components/FooterSources/FooterSources'
 import Navbar from '../components/Navbar/Navbar'
+import ChatWidget from '../components/ChatWidget/ChatWidget'
+import CommuteCheck from '../components/CommuteCheck/CommuteCheck'
 
 import CTA from '../library/CTA'
 import type DetailedTrainAlerts from '../library/DetailedTrainAlerts'
@@ -23,6 +25,7 @@ const [ trainAlerts, trainAlertsError ] = await CTA.getDetailedTrainAlerts()
 	</head>
 	<body>
 		<Navbar client:load trainAlerts={trainAlerts}></Navbar>
+		<ChatWidget client:idle></ChatWidget>
 		<main>
 			<header>
 				<h1>
@@ -32,6 +35,14 @@ const [ trainAlerts, trainAlertsError ] = await CTA.getDetailedTrainAlerts()
 			</header>
 			
 			<section class="half-size">
+				<header>
+					<h1>
+						<Briefcase size='2rem' />
+						My Commute
+					</h1>
+				</header>
+				<CommuteCheck client:visible stations={stations!}></CommuteCheck>
+
 				<header>
 					<h1>
 						<Map size='2rem' />

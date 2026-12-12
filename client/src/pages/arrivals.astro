@@ -5,6 +5,7 @@ import './scss/arrivals.scss'
 import FooterSources from '../components/FooterSources/FooterSources'
 import { TrainArrivalTitle, TrainArrivalList } from '../components/TrainArrivals/TrainArrivals'
 import Navbar from '../components/Navbar/Navbar'
+import ChatWidget from '../components/ChatWidget/ChatWidget'
 
 import CTA from '../library/CTA'
 
@@ -29,6 +30,7 @@ const [ trainAlerts, trainAlertsError ] = await CTA.getDetailedTrainAlerts()
 	</head>
 	<body>
 		<Navbar client:load trainAlerts={trainAlerts}></Navbar>
+		<ChatWidget client:idle></ChatWidget>
 		<main>
 			<TrainArrivalTitle client:load station={station}></TrainArrivalTitle>
 			<TrainArrivalList client:load station={station}></TrainArrivalList>
