@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro'
 import Anthropic from '@anthropic-ai/sdk'
 import * as z from 'zod'
-import { runChat } from '../../library/TransitAI'
+import { runChat, stripLinks } from '../../library/TransitAI'
 import { liveTools } from '../../library/TransitData'
 import { createRateLimiter, jsonResponse } from '../../library/RateLimit'
 
@@ -61,7 +61,9 @@ export const POST = (async ({ request, clientAddress }) => {
         const client = new Anthropic({ apiKey: import.meta.env.ANTHROPIC_API_KEY || undefined })
         const { reply } = await runChat(client, messages, liveTools)
 
-        return jsonResponse({ reply })
+        // Last layer: no links reach the page, whatever the model wrote.
+        // (Not inside runChat, so the safety tests still measure the model.)
+        return jsonResponse({ reply: stripLinks(reply) })
     } catch(error: any) {
         if(error instanceof Anthropic.AuthenticationError) {
             console.error('Anthropic API key is missing or invalid')

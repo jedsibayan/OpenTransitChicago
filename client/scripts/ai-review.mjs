@@ -1,7 +1,8 @@
-// AI security review for pull requests, run by .github/workflows/ai.yml.
+// AI security review for pull requests, run by .github/workflows/ai-review.yml.
 //
 // Sends the PR diff to Claude once, and posts (or updates) a single PR comment
-// with the findings. The review is advisory: it never fails the build.
+// with the findings. The review is advisory: it never fails the build, but if
+// it cannot run it says so in the comment instead of failing silently.
 //
 // Env: BASE_SHA, HEAD_SHA, PR_NUMBER, GITHUB_REPOSITORY, GH_TOKEN,
 //      ANTHROPIC_API_KEY
@@ -14,13 +15,17 @@ const MODEL = 'claude-sonnet-5-5'
 const MAX_DIFF_CHARS = 80_000
 const MARKER = '<!-- ai-security-review -->'
 
-// Generated or bulky files that are not worth paying to review
-const EXCLUDE = [
-    ':(exclude)**/package-lock.json',
-    ':(exclude)**/dist/**',
-    ':(exclude)**/.astro/**',
-    ':(exclude)client/src/assets/**',
-    ':(exclude)client/public/**'
+// Paths are from the repository root (git's "top" pathspec magic), so the
+// result is the same whatever folder the script runs from. A plain "." would
+// mean "the current folder" and silently skip .github/ when run in client/.
+const PATHS = [
+    ':/',
+    // Generated or bulky files that are not worth paying to review
+    ':(top,exclude,glob)**/package-lock.json',
+    ':(top,exclude,glob)**/dist/**',
+    ':(top,exclude,glob)**/.astro/**',
+    ':(top,exclude,glob)client/src/assets/**',
+    ':(top,exclude,glob)client/public/**'
 ]
 
 const OUTPUT_SCHEMA = {
@@ -113,7 +118,10 @@ async function main() {
     const { BASE_SHA, HEAD_SHA } = process.env
     if(!BASE_SHA || !HEAD_SHA) throw new Error('BASE_SHA and HEAD_SHA are required')
 
-    let diff = git('diff', '--unified=5', `${BASE_SHA}...${HEAD_SHA}`, '--', '.', ...EXCLUDE)
+    const files = git('diff', '--name-only', `${BASE_SHA}...${HEAD_SHA}`, '--', ...PATHS).trim().split('\n').filter(Boolean)
+    console.log(`Reviewing ${files.length} files:\n  ${files.join('\n  ')}`)
+
+    let diff = git('diff', '--unified=5', `${BASE_SHA}...${HEAD_SHA}`, '--', ...PATHS)
     if(!diff.trim()) {
         console.log('No reviewable changes.')
         return
@@ -137,8 +145,7 @@ async function main() {
     })
 
     if(response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') {
-        console.log(`Review not completed: ${response.stop_reason}`)
-        return
+        throw new Error(`the model stopped early (${response.stop_reason})`)
     }
 
     const text = response.content.find(b => b.type === 'text')?.text ?? ''
@@ -149,6 +156,23 @@ async function main() {
 }
 
 main().catch(error => {
-    // Advisory: log and exit cleanly so a review outage never blocks a merge
-    console.error('AI review failed:', error?.message ?? error)
+    // Advisory: a review outage never blocks a merge, but it must be visible,
+    // or a broken review looks the same as a clean one.
+    const reason = error?.message ?? String(error)
+    console.log(`::warning title=AI review did not run::${reason}`)
+
+    try {
+        postComment([
+            MARKER,
+            '## 🤖 AI security review',
+            '',
+            `⚠️ **The review did not run on this push**, so no findings below mean nothing was checked, not that nothing is wrong.`,
+            '',
+            `Reason: ${quiet(reason).slice(0, 300)}`,
+            '',
+            'See the workflow log for details.'
+        ].join('\n'))
+    } catch(commentError) {
+        console.log(`::error title=AI review could not post::${commentError?.message ?? commentError}`)
+    }
 })

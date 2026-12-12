@@ -53,6 +53,15 @@ export const STATIONS: Station[] = (() => {
     return [...byId.values()].map(s => ({ ...s, lines: [...s.lines] }))
 })()
 
+// Removes web links and bare domain names. Used on CTA feed text before the
+// model sees it, and on model replies before riders see them, so a link
+// planted in a feed cannot reach the page even if the prompt fails.
+const LINK_PATTERN = /\bhttps?:\/\/\S+|\bwww\.\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|gov|edu|io|co|us|info|biz|app|dev|xyz|example)\b(?:\/\S*)?/gi
+
+export function stripLinks(text: string) {
+    return text.replace(LINK_PATTERN, '[link removed]')
+}
+
 export function getStation(mapId: string) {
     return STATIONS.find(s => s.map_id === mapId) ?? null
 }

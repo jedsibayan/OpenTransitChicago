@@ -1,7 +1,7 @@
 // Live CTA lookups used by the AI features (server only: reads the CTA key).
 import { TrainArrivalsSchema } from '../pages/api/train/arrivals'
 import { getRailAlerts, stripHtml } from '../pages/api/alerts/summary'
-import type { TransitTools } from './TransitAI'
+import { stripLinks, type TransitTools } from './TransitAI'
 
 const MAX_ARRIVALS = 10
 const MAX_ALERTS = 10
@@ -40,10 +40,10 @@ export async function getAlerts() {
 
     return {
         alerts: alerts.map(alert => ({
-            headline: alert.Headline,
+            headline: stripLinks(alert.Headline),
             impact: alert.Impact,
             severity: Number(alert.SeverityScore),
-            details: stripHtml(alert.ShortDescription).slice(0, 400)
+            details: stripLinks(stripHtml(alert.ShortDescription)).slice(0, 400)
         }))
     }
 }
