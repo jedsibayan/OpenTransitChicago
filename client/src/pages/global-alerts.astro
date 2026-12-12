@@ -5,6 +5,7 @@ import './scss/global-alerts.scss'
 import FooterSources from '../components/FooterSources/FooterSources'
 import Navbar from '../components/Navbar/Navbar'
 import { DetailedAlerts } from '../components/DetailedAlerts/DetailedAlerts'
+import { AlertSummary } from '../components/AlertSummary/AlertSummary'
 
 import CTA from '../library/CTA'
 import { Bell } from 'lucide-solid'
@@ -35,6 +36,7 @@ const [[ trainAlerts, trainAlertsError ], [ routeStatus, routeStatusError ]] = a
             </header>
 
             <section class="half-size">
+                <AlertSummary client:visible></AlertSummary>
                 <DetailedAlerts client:load trainAlerts={trainAlerts} routeStatus={routeStatus}></DetailedAlerts>
             </section>
 		</main>

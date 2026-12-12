@@ -9,4 +9,7 @@ interface ImportMetaEnv {
   readonly CTA_ALERT_DETAILED: string
 
   readonly PUBLIC_WEATHER_API_KEY: string
+
+  // Server only. Never rename with a PUBLIC_ prefix.
+  readonly ANTHROPIC_API_KEY: string
 }
