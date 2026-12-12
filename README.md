@@ -34,6 +34,11 @@ CTA_FOLLOW = "http://lapi.transitchicago.com/api/1.0/ttfollow.aspx?outputType=JS
 CTA_ALERT_ROUTE_STATUS = "http://www.transitchicago.com/api/1.0/routes.aspx?type=rail&outputType=JSON"
 CTA_ALERT_DETAILED = "http://lapi.transitchicago.com/api/1.0/alerts.aspx?outputType=JSON"
 
+# Claude API key for the AI alert summary on /global-alerts.
+# Server side only: never give it a PUBLIC_ prefix.
+# Get one at https://platform.claude.com/ (Settings > API keys)
+ANTHROPIC_API_KEY="<CLAUDE API KEY>"
+
 # https://www.maptiler.com/
 # Optional / Not Needed
 PUBLIC_WEATHER_API_KEY="<MAPTILER API KEY>"

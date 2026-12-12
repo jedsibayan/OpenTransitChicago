@@ -19,7 +19,10 @@ export default defineConfig({
     },
 
     adapter: netlify({
-        excludeFiles: ['./src/pages/map.astro']
+        excludeFiles: ['./src/pages/map.astro'],
+        // The site has no edge functions, so don't start Netlify's local
+        // edge server in dev (it fails to connect and logs an unhandled rejection).
+        devFeatures: { images: true, environmentVariables: false, edgeFunctions: false }
     }),
 
     vite: {
