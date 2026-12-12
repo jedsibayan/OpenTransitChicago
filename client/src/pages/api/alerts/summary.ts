@@ -74,7 +74,7 @@ interface CacheEntry {
 }
 let cache: CacheEntry | null = null
 
-function stripHtml(text: string) {
+export function stripHtml(text: string) {
     return text.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
@@ -103,7 +103,7 @@ function jsonResponse(body: unknown, status = 200) {
     })
 }
 
-async function getRailAlerts() {
+export async function getRailAlerts() {
     const response = await fetch(new URL(import.meta.env.CTA_ALERT_DETAILED))
     if(!response.ok) throw new Error(`CTA alerts request failed: ${response.status}`)
 

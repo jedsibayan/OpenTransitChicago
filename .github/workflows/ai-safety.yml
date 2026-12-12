@@ -1,0 +1,55 @@
+name: Chatbot safety tests
+
+# Runs the chat assistant against planted prompt injections and other attacks
+# (client/evals/chat-safety.ts). Only runs when the AI code changes, or by
+# hand, since each run calls the Claude API (well under one cent with Haiku).
+# A failure blocks the pull request like any other failing check.
+#
+# Security: this job has to run the pull request's own code (that is what it
+# tests), so the API key is limited to the one test step, install scripts are
+# off, and fork PRs never receive the secret. Branches in this repository are
+# trusted to the same level as people with push access.
+on:
+  pull_request:
+    paths:
+      - client/src/library/TransitAI.ts
+      - client/src/pages/api/chat.ts
+      - client/evals/**
+      - .github/workflows/ai-safety.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-safety-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  safety:
+    name: Chatbot safety tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      # Third-party actions are pinned to a commit, not a movable tag (v4.4.0)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Run safety tests
+        # The key is given to this step only
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::ANTHROPIC_API_KEY secret is not set, so the safety tests cannot run."
+            exit 1
+          fi
+          npm run eval:safety

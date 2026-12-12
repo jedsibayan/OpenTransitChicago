@@ -5,6 +5,7 @@ import './scss/train.scss'
 import CTA from '../library/CTA'
 import { TrainFollow } from '../components/TrainFollow/TrainFollow';
 import Navbar from '../components/Navbar/Navbar'
+import ChatWidget from '../components/ChatWidget/ChatWidget'
 import TrainFollowLib from '../library/TrainFollow';
 
 const runNumber = String(new URLSearchParams(Astro.url.search).get('runNumber'))
@@ -28,6 +29,7 @@ const [ trainAlerts, trainAlertsError ] = await CTA.getDetailedTrainAlerts()
 	</head>
 	<body>
 		<Navbar client:load trainAlerts={trainAlerts}></Navbar>
+		<ChatWidget client:idle></ChatWidget>
 		<main>
 			<TrainFollow client:load runNumber={runNumber}></TrainFollow>
 			<!-- <TrainFollow client:load stations={stations} runNumber={runNumber}></TrainFollow> -->

@@ -1,0 +1,90 @@
+.Commute-Check {
+    background-color: rgb(30, 30, 33);
+    border-left: 0.25rem solid rgb(120, 150, 255);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    .pickers {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+
+        label {
+            flex: 1 1 12rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            font-weight: 600;
+        }
+
+        select {
+            padding: 0.5rem;
+            border-radius: 0.4rem;
+            border: 1px solid rgb(70, 70, 80);
+            background-color: rgb(22, 22, 25);
+            color: inherit;
+            font: inherit;
+            font-weight: 400;
+        }
+    }
+
+    .check {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 1rem;
+        border: 1px solid rgb(120, 150, 255);
+        border-radius: 0.4rem;
+        background-color: rgb(40, 45, 70);
+        color: inherit;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+            background-color: rgb(55, 62, 100);
+        }
+
+        &:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+    }
+
+    .result {
+        border-radius: 0.4rem;
+        padding: 0.75rem;
+        background-color: rgb(38, 38, 44);
+        border-left: 0.25rem solid rgb(100, 250, 100);
+
+        &.delays { border-left-color: rgb(250, 200, 100); }
+        &.disrupted, &.no_trains { border-left-color: rgb(250, 80, 80); }
+
+        .status {
+            font-weight: 700;
+        }
+
+        p {
+            margin: 0.4rem 0;
+        }
+
+        ul {
+            margin: 0 0 0.5rem;
+            padding-left: 1.25rem;
+        }
+    }
+
+    small {
+        display: block;
+        opacity: 0.6;
+    }
+
+    .error {
+        color: rgb(250, 120, 120);
+        opacity: 1;
+    }
+}

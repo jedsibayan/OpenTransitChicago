@@ -1,0 +1,67 @@
+name: AI security review
+
+# Claude reviews each pull request's diff for security problems and bugs, and
+# posts one comment (updated on each push). Advisory only: it never blocks a
+# merge. A few cents per push with Sonnet.
+#
+# Security: the review script and its dependencies come from the base branch
+# (main), never from the pull request, so a PR cannot change the code that
+# holds the API key. The PR's commits are only fetched to diff against.
+# A change to scripts/ai-review.mjs therefore takes effect once it is merged.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+# A new push cancels the review of the previous one, so only the latest is paid for
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Claude review
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # post the review comment
+    steps:
+      # Third-party actions are pinned to a commit, not a movable tag (v4.4.0)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch the pull request's commits (diffed, never run)
+        run: git fetch --no-tags origin "${{ github.event.pull_request.head.sha }}"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      # No install scripts: nothing runs during install, and the key is not
+      # in this step's environment anyway
+      - run: npm ci --ignore-scripts
+        working-directory: client
+      - name: Review diff
+        working-directory: client
+        # The key is given to this step only
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "ANTHROPIC_API_KEY is not available (fork PR or secret not set); skipping AI review."
+            exit 0
+          fi
+          if [ ! -f scripts/ai-review.mjs ]; then
+            echo "::notice title=AI review skipped::The review script is not on the base branch yet; it runs on pull requests opened after it is merged."
+            exit 0
+          fi
+          node scripts/ai-review.mjs

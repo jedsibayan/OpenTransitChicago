@@ -4,6 +4,7 @@ export const prerender = false
 import './scss/global-alerts.scss'
 import FooterSources from '../components/FooterSources/FooterSources'
 import Navbar from '../components/Navbar/Navbar'
+import ChatWidget from '../components/ChatWidget/ChatWidget'
 import { DetailedAlerts } from '../components/DetailedAlerts/DetailedAlerts'
 import { AlertSummary } from '../components/AlertSummary/AlertSummary'
 
@@ -27,6 +28,7 @@ const [[ trainAlerts, trainAlertsError ], [ routeStatus, routeStatusError ]] = a
 	</head>
 	<body>
 		<Navbar client:load trainAlerts={trainAlerts}></Navbar>
+		<ChatWidget client:idle></ChatWidget>
 		<main>
             <header>
                 <h1>
