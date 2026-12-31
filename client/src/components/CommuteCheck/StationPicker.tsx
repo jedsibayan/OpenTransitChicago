@@ -39,7 +39,8 @@ export default function StationPicker(props: StationPickerProps) {
     const [ open, setOpen ] = createSignal(false)
     const [ line, setLine ] = createSignal<TrainLines>('Red')
 
-    const selected = () => props.stations?.find(s => s.mapId === props.value)
+    // A few platform rows have no line set, so use one of the station's rows that does
+    const selected = () => props.stations?.find(s => s.mapId === props.value && s.lines.length > 0)
 
     // One entry per station (the list has one row per platform)
     const stops = () => {
