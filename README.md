@@ -1,6 +1,6 @@
 # Open Transit Chicago
 
-View website here => https://open-transit-chicago.netlify.app/
+View website here => https://opentransitchicago.netlify.app/
 
 # Project details
 This project is a CTA train tracker that helps users stay updated on train arrivals, locations, and service alerts throughout Chicago. It provides a simple, responsive interface for checking train information and planning commutes.
