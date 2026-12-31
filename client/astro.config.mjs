@@ -31,7 +31,24 @@ export default defineConfig({
         },
         plugins: [
             // For some reason, lucide loads extremely slow without preprocessing it
-            lucidePreprocess()
+            lucidePreprocess(),
+            // sanitize-html loads ESM-only packages with require(), which some
+            // serverless Node runtimes don't allow. Bundling it and its
+            // dependencies into the server build removes those require() calls.
+            // Build only: dev can't bundle it.
+            {
+                name: 'bundle-sanitize-html',
+                apply: 'build',
+                config: () => ({
+                    ssr: {
+                        noExternal: [
+                            'sanitize-html', 'htmlparser2', 'escape-string-regexp',
+                            'is-plain-object', 'postcss', 'launder', 'picocolors',
+                            'source-map-js', 'nanoid', 'dayjs'
+                        ]
+                    }
+                })
+            }
         ]
     }
 });
