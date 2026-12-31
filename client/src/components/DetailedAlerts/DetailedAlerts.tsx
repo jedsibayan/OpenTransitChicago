@@ -11,8 +11,8 @@ import { extractRGB, type RouteDirectionCodeType } from '../../library/Constants
 import type DetailedTrainAlerts from '../../library/DetailedTrainAlerts'
 import type RouteStatusAlerts from '../../library/RouteStatusAlerts'
 
-// "sanitizeHtml" requires version 2.17.4 to not break in production
-// npm install sanitize-html@2.17.4
+// Bundled into the server build so it loads in production:
+// see bundle-sanitize-html in astro.config.mjs
 // https://www.npmjs.com/package/sanitize-html
 import sanitizeHtml from 'sanitize-html'
 
@@ -145,8 +145,8 @@ export function DetailedAlerts(props: DetailedAlertsProps) {
                             </For>
                         </div>
                         <div class='full-description' innerHTML={
-                            // "sanitizeHtml" requires version 2.17.4 to not break in production
-                            // npm install sanitize-html@2.17.4
+                            // Bundled into the server build so it loads in production:
+                            // see bundle-sanitize-html in astro.config.mjs
                             sanitizeHtml(train.fullDescription, {
                                 allowedTags: [
                                     "address", "article", "aside", "footer", "header", "h1", "h2", "h3", "h4",
