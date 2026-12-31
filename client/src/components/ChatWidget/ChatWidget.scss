@@ -1,7 +1,8 @@
 .Chat-Widget {
     position: fixed;
     right: 1rem;
-    bottom: 1rem;
+    // Sits above the 64px "Powered by Netlify" badge shown on the Free plan
+    bottom: 4.5rem;
     z-index: 1000;
 
     button {
