@@ -1,5 +1,6 @@
 import { createSignal, For, onMount, Show } from 'solid-js'
 import { RefreshCw, Sparkles } from 'lucide-solid'
+import StationPicker from './StationPicker'
 import './CommuteCheck.scss'
 
 import type TrainStation from '../../library/TrainStation'
@@ -27,13 +28,6 @@ export default function CommuteCheck(props: CommuteCheckProps) {
     const [ result, setResult ] = createSignal<CommuteResult | null>(null)
     const [ status, setStatus ] = createSignal<'idle' | 'loading' | 'error'>('idle')
     const [ error, setError ] = createSignal('')
-
-    // One option per station (the list has one row per platform)
-    const options = () => {
-        const byId = new Map<string, string>()
-        for(const s of props.stations ?? []) byId.set(s.mapId, s.descriptiveName)
-        return [...byId.entries()].sort((a, b) => a[1].localeCompare(b[1]))
-    }
 
     onMount(() => {
         try {
@@ -69,20 +63,8 @@ export default function CommuteCheck(props: CommuteCheckProps) {
 
     return <div class="Commute-Check">
         <div class="pickers">
-            <label>
-                From (home)
-                <select value={home()} onChange={(e) => setHome(e.currentTarget.value)}>
-                    <option value="">Choose a station</option>
-                    <For each={options()}>{([ id, name ]) => <option value={id} selected={id === home()}>{ name }</option>}</For>
-                </select>
-            </label>
-            <label>
-                To (work)
-                <select value={work()} onChange={(e) => setWork(e.currentTarget.value)}>
-                    <option value="">Choose a station</option>
-                    <For each={options()}>{([ id, name ]) => <option value={id} selected={id === work()}>{ name }</option>}</For>
-                </select>
-            </label>
+            <StationPicker label="From (home)" stations={props.stations} value={home()} onChange={setHome} />
+            <StationPicker label="To (work)" stations={props.stations} value={work()} onChange={setWork} />
         </div>
 
         <button type="button" class="check" onClick={check} disabled={!ready() || status() === 'loading'}>

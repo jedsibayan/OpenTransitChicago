@@ -43,6 +43,8 @@ export default class TrainStation {
     descriptiveName: string
     descriptiveInfo: string
     line: TrainLines
+    // Every line that stops here; `line` is only the first match
+    lines: TrainLines[]
     rgb: ColorInstance
     
     constructor(station: z.infer<typeof TrainStationRoutesSchema>) {
@@ -62,6 +64,16 @@ export default class TrainStation {
         this.descriptiveName = station.station_descriptive_name
         this.descriptiveInfo = station.station_descriptive_name.match(/\(.*\)/g)?.[0].replace(/\(|\)/g, '') ?? ''
         
+        this.lines = []
+        if(station.red) this.lines.push('Red')
+        if(station.blue) this.lines.push('Blue')
+        if(station.brn) this.lines.push('Brown')
+        if(station.g) this.lines.push('Green')
+        if(station.o) this.lines.push('Orange')
+        if(station.pnk) this.lines.push('Pink')
+        if(station.p || station.pexp) this.lines.push('Purple')
+        if(station.y) this.lines.push('Yellow')
+
         if(station.blue) {
             this.line = 'Blue'
             this.rgb = BlueRGB
